@@ -1,6 +1,6 @@
 """Core health-check and SLA calculation utilities."""
 from dataclasses import dataclass
-from typing import Iterable, List
+from typing import Dict, Iterable, List
 from src.config import ServiceTarget
 
 
@@ -25,6 +25,18 @@ def evaluate_sla(results: Iterable[CheckResult]) -> float:
         return 100.0
     healthy_count = sum(1 for item in items if item.is_healthy)
     return round((healthy_count / len(items)) * 100.0, 2)
+
+
+def calculate_latency_stats(results: Iterable[CheckResult]) -> Dict[str, float]:
+    """Return min, avg, and max latency in milliseconds across check results."""
+    latencies = [item.latency_ms for item in results]
+    if not latencies:
+        return {"min_ms": 0.0, "avg_ms": 0.0, "max_ms": 0.0}
+    return {
+        "min_ms": round(min(latencies), 2),
+        "avg_ms": round(sum(latencies) / len(latencies), 2),
+        "max_ms": round(max(latencies), 2),
+    }
 
 
 def format_report(targets: Iterable[ServiceTarget], results: Iterable[CheckResult]) -> str:
